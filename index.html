@@ -149,6 +149,9 @@ main{padding-block:18px 110px;display:flex;flex-direction:column;gap:16px}
 .set input,.mins input{width:3.4em;min-height:36px;border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:4px 6px;text-align:center;font-size:16px;font-variant-numeric:tabular-nums}
 .set input:focus,.mins input:focus{border-color:var(--accent);outline:none;box-shadow:0 0 0 2px var(--accent-soft)}
 .set .u{font-size:12px;color:var(--muted)}
+.xset{min-height:40px;padding:6px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface);font-weight:600;font-size:14px}
+.xset[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+fieldset.lockable:disabled .xset{cursor:default}
 .setctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px}
 .sbtn{min-height:36px;padding:4px 12px;border-radius:9px;border:1px solid var(--line);background:var(--surface);font-weight:600;font-size:13px}
 .sbtn:hover:not(:disabled){border-color:var(--muted)}
@@ -336,6 +339,16 @@ const EX={
   back45:{n:'Rückenstrecker 45°-Bank',t:'w',c:'Bewegung nur aus der Hüfte, Rücken bleibt gerade, oben nicht überstrecken. 2 s runter.'},
   rotseit:{n:'Rotatoren seitlich',t:'w',c:''},
   rothip:{n:'Rotatoren Hip-Hop',t:'w',c:''},
+  mcgill:{n:'McGill Activation',t:'x',c:'Ein Durchgang: Curl-up 10 s, Seitstütz 10 s rechts und links, Bird Dog 10 s rechts und links. Locker, nicht ans Limit.'},
+  plank:{n:'Unterarmstütz mit Vollspannung',t:'t',c:'Ellbogen unter den Schultern, Fäuste geballt. Po, Bauch und Oberschenkel maximal anspannen, Ellbogen Richtung Füße ziehen. Kein Hohlkreuz.'},
+  hollow:{n:'Hollow Body Hold',t:'t',c:'Rückenlage, unterer Rücken fest am Boden, Schultern leicht abgehoben. Hebt der untere Rücken ab, Beine höher nehmen oder den Satz beenden.'},
+  sideabdhold:{n:'Seitstütz mit Abspreizen (halten)',t:'t',c:'Auf Ellbogen und Füßen. Oberes Bein gestreckt anheben und oben halten, Hüfte bleibt gestreckt.'},
+  sideabd:{n:'Seitstütz mit Abspreizen (heben und senken)',t:'r',c:'Auf Ellbogen und Füßen. Oberes Bein langsam heben und senken, Becken kippt nicht nach hinten.'},
+  copenlift:{n:'Copenhagen Plank mit Beinheben',t:'r',c:'Oberes Bein auf dem Sofa. Unteres Bein langsam bis zum Sofa heben und wieder senken.'},
+  bear:{n:'Bear Hold → Bear Bird Dog',t:'h',c:'Vierfüßler, Knie schweben 2–3 cm über dem Boden, Rücken flach. Becken bleibt ruhig, auch wenn Arm oder Bein abheben.'},
+  abc:{n:'Lauf-ABC',t:'c',c:'Je 2 × 20 m: Skippings, Anfersen, Side Steps, Überkreuzlauf. Locker, Fokus auf schnelle Füße.'},
+  intervals:{n:'Tennis-Intervalle',t:'c',c:'15 s zügig mit Richtungswechseln, 45 s locker traben. Zügig heißt etwa 80 %, nicht Vollgas.'},
+  spider:{n:'Spider Drill',t:'c',c:'Von der Mitte zu 5 Punkten laufen und zurück, wie Bälle in den Ecken holen. Etwa 80 %, kurze Pausen.'},
   walk:{n:'Spaziergänge',t:'m',c:'Zügig gehen. Nicht länger als 30–40 min am Stück sitzen.'},
   mob9090:{n:'90/90 Hüftwechsel',t:'c',c:'Aufrecht sitzen, Knie langsam von Seite zu Seite.'},
   mobir:{n:'Hüft-Innenrotation in Rückenlage',t:'c',c:'Füße breit, Knie abwechselnd nach innen fallen lassen.'},
@@ -404,6 +417,62 @@ const B={
   gym3:{t:'Gym',s:'ca. 50 min',i:[['khbank','3 × 10'],['latzug','2 × 10'],['rudernbrust','2 × 10'],['bulgarian','2 × 8 pro Bein, KH schwerer'],['back45','2 × 12, Körpergewicht'],['rotseit','2 × 15 pro Seite'],['rothip','2 × 15 pro Seite']]},
   gym4:{t:'Gym',s:'ca. 50 min',i:[['khbank','3 × 8–10'],['latzug','2 × 8–10'],['rudernbrust','2 × 8–10'],['bulgarian','2 × 6–8 pro Bein, KH schwerer'],['back45','2 × 10, Scheibe 2,5–5 kg vor der Brust'],['rotseit','2 × 12–15 pro Seite, etwas schwerer'],['rothip','2 × 12–15 pro Seite, etwas schwerer']]},
   gym5:{t:'Gym · leichter',s:'ca. 45 min · frisch ins Comeback',i:[['khbank','2 × 8–10'],['latzug','2 × 8–10'],['rudernbrust','2 × 8–10'],['bulgarian','2 × 8 pro Bein, Gewicht wie Woche 4'],['back45','2 × 10, wie Woche 4'],['rotseit','2 × 15 pro Seite'],['rothip','2 × 15 pro Seite']]},
+  act:{t:'McGill Activation',s:'Aufwärmen · ca. 3 min',i:[['mcgill','2 Durchgänge',{n:2}]]},
+  cA2:{t:'Core A',s:'Hauptteil · ca. 18 min · 45–60 s Pause zwischen den Sätzen',i:[
+    ['hollow','Arme über Kopf, ein Bein gestreckt · 3 Sätze pro Seite',T([15,15,15],'Arme über Kopf gestreckt. Ein Bein gestreckt knapp über dem Boden, das andere angewinkelt, Knie über der Hüfte. Pro Satz erst rechts, dann links. Unterer Rücken bleibt am Boden.')],
+    ['sideabdhold','auf den Füßen, oberes Bein oben halten · 3 Sätze pro Seite',T([20,20,20])],
+    ['bear','Bear Hold, abwechselnd eine Hand nach vorn strecken · 3 Sätze pro Seite',H([6,6,6],3)],
+    ['pallof','halbkniend, starkes Band · 3 Sätze pro Seite',H([8,8,8],3,'Halbkniend, inneres Knie am Boden. Band auf Brusthöhe, Arme gerade nach vorn drücken und 3 s halten.')],
+    ['glutebridge','deine Variante · 3 Sätze',T([30,30,30])]]},
+  cB2:{t:'Core B',s:'Hauptteil · ca. 18 min · 45–60 s Pause zwischen den Sätzen',i:[
+    ['hollow','Arme über Kopf, ein Bein gestreckt · 3 Sätze pro Seite',T([15,15,15],'Arme über Kopf gestreckt. Ein Bein gestreckt knapp über dem Boden, das andere angewinkelt, Knie über der Hüfte. Pro Satz erst rechts, dann links. Unterer Rücken bleibt am Boden.')],
+    ['copenhagen','kurzer Hebel, Knie auf dem Sofa · 3 Sätze pro Seite',T([15,15,15])],
+    ['bear','Bear Hold, abwechselnd eine Hand nach vorn strecken · 3 Sätze pro Seite',H([6,6,6],3)],
+    ['pallof','halbkniend, starkes Band · 3 Sätze pro Seite',H([8,8,8],3,'Halbkniend, inneres Knie am Boden. Band auf Brusthöhe, Arme gerade nach vorn drücken und 3 s halten.')],
+    ['glutebridge','deine Variante · 3 Sätze',T([30,30,30])]]},
+  cA3:{t:'Core A',s:'Hauptteil · ca. 18 min · 45–60 s Pause zwischen den Sätzen',i:[
+    ['hollow','Arme über Kopf, beide Beine gestreckt, Beine hoch · 3 Sätze',T([15,15,15],'Arme über Kopf, beide Beine gestreckt und etwa 45° angehoben. Je höher die Beine, desto leichter. Unterer Rücken bleibt am Boden.')],
+    ['sideabd','auf den Füßen, Bein heben und senken · 3 Sätze pro Seite',R([6,6,6])],
+    ['bear','Bear Hold, abwechselnd ein Bein nach hinten strecken · 3 Sätze pro Seite',H([6,6,6],3)],
+    ['pallof','im Ausfallschritt · 3 Sätze pro Seite',H([8,8,8],3,'Schmaler Ausfallschritt, Band auf Brusthöhe. Arme nach vorn drücken, 3 s halten. Becken und Schultern bleiben gerade.')],
+    ['glutebridge','deine Variante · 3 Sätze',T([30,30,30])]]},
+  cB3:{t:'Core B',s:'Hauptteil · ca. 18 min · 45–60 s Pause zwischen den Sätzen',i:[
+    ['hollow','Arme über Kopf, beide Beine gestreckt, Beine hoch · 3 Sätze',T([15,15,15],'Arme über Kopf, beide Beine gestreckt und etwa 45° angehoben. Je höher die Beine, desto leichter. Unterer Rücken bleibt am Boden.')],
+    ['copenlift','kurzer Hebel, unteres Bein heben · 3 Sätze pro Seite',R([6,6,6])],
+    ['bear','Bear Hold, abwechselnd ein Bein nach hinten strecken · 3 Sätze pro Seite',H([6,6,6],3)],
+    ['pallof','im Ausfallschritt · 3 Sätze pro Seite',H([8,8,8],3,'Schmaler Ausfallschritt, Band auf Brusthöhe. Arme nach vorn drücken, 3 s halten. Becken und Schultern bleiben gerade.')],
+    ['glutebridge','deine Variante · 3 Sätze',T([30,30,30])]]},
+  cA4:{t:'Core A',s:'Hauptteil · ca. 18 min · 45–60 s Pause zwischen den Sätzen',i:[
+    ['hollow','voller Hollow Hold, Beine tief · 3 Sätze',T([15,15,15],'Arme über Kopf, beide Beine gestreckt, knapp über dem Boden. Unterer Rücken bleibt am Boden, sonst Beine etwas höher.')],
+    ['sideabd','heben und senken, oben 2 s halten · 3 Sätze pro Seite',R([8,8,8])],
+    ['bear','Bear Hold, Hand und Gegenfuß gleichzeitig knapp anheben · 3 Sätze pro Seite',H([5,5,5],3,'Aus dem Bear Hold Hand und gegenüberliegenden Fuß 5 cm abheben, 3 s halten. Nur auf einer Hand und einem Fuß.')],
+    ['pallof','stehend mit Walkout · 3 Sätze pro Seite',H([6,6,6],2,'Band auf Brusthöhe, Arme vorn. Seitlich vom Band weggehen und zurück, ohne dass der Rumpf mitdreht.')],
+    ['glutebridge','deine Variante · 3 Sätze',T([30,30,30])]]},
+  cB4:{t:'Core B',s:'Hauptteil · ca. 18 min · 45–60 s Pause zwischen den Sätzen',i:[
+    ['hollow','voller Hollow Hold, Beine tief · 3 Sätze',T([15,15,15],'Arme über Kopf, beide Beine gestreckt, knapp über dem Boden. Unterer Rücken bleibt am Boden, sonst Beine etwas höher.')],
+    ['copenhagen','langer Hebel, Fuß auf dem Sofa · 3 Sätze pro Seite',T([12,12,12],'Oberer Fuß auf dem Sofa, Bein gestreckt. Hüfte gestreckt, unteres Bein frei.')],
+    ['bear','Bear Hold, Hand und Gegenfuß gleichzeitig knapp anheben · 3 Sätze pro Seite',H([5,5,5],3,'Aus dem Bear Hold Hand und gegenüberliegenden Fuß 5 cm abheben, 3 s halten. Nur auf einer Hand und einem Fuß.')],
+    ['pallof','stehend mit Walkout · 3 Sätze pro Seite',H([6,6,6],2,'Band auf Brusthöhe, Arme vorn. Seitlich vom Band weggehen und zurück, ohne dass der Rumpf mitdreht.')],
+    ['glutebridge','deine Variante · 3 Sätze',T([30,30,30])]]},
+  cA5:{t:'Core A',s:'Hauptteil · ca. 18 min · 45–60 s Pause zwischen den Sätzen',i:[
+    ['hollow','voller Hollow Hold mit leichter Hantel · 3 Sätze',T([12,12,12],'Wie Woche 4, dazu eine leichte Kurzhantel oder Wasserflasche in den gestreckten Händen über dem Kopf.')],
+    ['sideabd','mit Miniband um die Knöchel · 3 Sätze pro Seite',R([8,8,8],'Auf Ellbogen und Füßen, Miniband um die Knöchel. Oberes Bein heben und senken.')],
+    ['bear','Bear Bird Dog: Arm und Gegenbein ganz strecken · 3 Sätze pro Seite',H([4,4,4],3,'Endziel: Aus dem Bear Hold Arm und gegenüberliegendes Bein ganz strecken, 3 s halten. Nur Hand und Fuß am Boden.')],
+    ['pallof','mit Seitschritt · 3 Sätze pro Seite',H([6,6,6],2,'Band auf Brusthöhe, Arme vorn. Seitschritt weg vom Band und zurück wie beim Tennis, Rumpf bleibt fest.')],
+    ['glutebridge','deine Variante · 3 Sätze',T([30,30,30])]]},
+  cB5:{t:'Core B',s:'Hauptteil · ca. 18 min · 45–60 s Pause zwischen den Sätzen',i:[
+    ['hollow','voller Hollow Hold mit leichter Hantel · 3 Sätze',T([12,12,12],'Wie Woche 4, dazu eine leichte Kurzhantel oder Wasserflasche in den gestreckten Händen über dem Kopf.')],
+    ['copenlift','langer Hebel, unteres Bein heben · 3 Sätze pro Seite',R([5,5,5],'Oberer Fuß auf dem Sofa. Unteres Bein langsam heben und senken.')],
+    ['bear','Bear Bird Dog: Arm und Gegenbein ganz strecken · 3 Sätze pro Seite',H([4,4,4],3,'Endziel: Aus dem Bear Hold Arm und gegenüberliegendes Bein ganz strecken, 3 s halten. Nur Hand und Fuß am Boden.')],
+    ['pallof','mit Seitschritt · 3 Sätze pro Seite',H([6,6,6],2,'Band auf Brusthöhe, Arme vorn. Seitschritt weg vom Band und zurück wie beim Tennis, Rumpf bleibt fest.')],
+    ['glutebridge','deine Variante · 3 Sätze',T([30,30,30])]]},
+  jog20:{t:'Laufen',s:'locker, Plaudertempo',i:[['run','30 min locker']]},
+  jog25:{t:'Laufen + Steigerungen',s:'ca. 40 min',i:[['run','35 min locker'],['strides','4 × 20 s am Ende, auf etwa 80 % steigern']]},
+  jogstr:{t:'Fahrtspiel',s:'ca. 35 min',i:[['run','35 min: 10 min locker, 6 × (1 min zügig + 2 min locker), 7 min auslaufen'],['strides','4 × 60 m am Ende']]},
+  jogabc:{t:'Laufen + Lauf-ABC',s:'ca. 50 min',i:[['run','40 min locker'],['abc','2 Runden, danach locker auslaufen']]},
+  ath2:{t:'Athletik + Shadow Swings',s:'ca. 40 min',i:[['einlaufen','10 + 5 min'],['intervals','8 × (15 s zügig + 45 s locker)'],['splitstep','3 × 10, nach jedem Split Step 2 Schritte in eine Richtung'],['shadow','2 × 10 Vorhand, 2 × 10 Rückhand, langsam']]},
+  ath3:{t:'Tennis-Athletik',s:'ca. 35 min',i:[['einlaufen','10 + 5 min'],['spider','4 Durchgänge, 90 s Pause'],['shuffle','4 × 10 m pro Richtung'],['splitstep','3 × 10 mit Richtungsstart']]},
+  shadowfw:{t:'Shadow Swings',s:'ca. 10 min · mit Beinarbeit',i:[['shadow','3 × 10 Vorhand, 3 × 10 Rückhand, mit Split Step und Ausfallschritt']]},
   wj1:{t:'Lauf-Einstieg',s:'ca. 21 min',i:[['walkjog','7 × (1 min traben + 2 min gehen)']]},
   wj2:{t:'Lauf-Einstieg',s:'ca. 24 min',i:[['walkjog','8 × (1,5 min traben + 1,5 min gehen)']]},
   run20:{t:'Laufen',s:'am Stück',i:[['run','20 min locker']]},
@@ -425,38 +494,38 @@ const WEEKS=[
     ['Core',['core1','walks','eve']],
     ['Gym',['gym1','walk1','eve']],
     ['Core',['core1','walks','eve']]]},
-  {title:'Mehr Volumen',goal:'Kurzhantel-Bankdrücken statt Brustpresse, Rückenstrecker, Core mit mehr Wiederholungen und Around the World, erster Laufeinstieg.',days:[
-    ['Core',['core2','walks','eve']],
+  {title:'Grundlage legen',goal:'Neuer Core-Aufbau mit McGill Activation, Hollow Body Hold und 4 weiteren Übungen. Zweimal 30–35 min lockeres Joggen. Gym mit Kurzhantel-Bankdrücken und Rückenstrecker.',days:[
+    ['Core A',['act','cA2','eve']],
     ['Gym',['gym2','walk1']],
-    ['Lauf-Einstieg + Mobility',['wj1','mob']],
-    ['Core',['core2','walks','eve']],
+    ['Laufen 30 min',['jog20','mob']],
+    ['Core B',['act','cB2','walks']],
     ['Gym',['gym2','walk1']],
-    ['Lauf-Einstieg + Core',['wj2','core2']],
-    ['Mobility + Gehen',['mob','walks']]]},
-  {title:'Kraft',goal:'Rudern kommt dazu, Bankdrücken auf 3 Sätze, Core wird über schwerere Varianten härter. 20–25 min locker am Stück laufen.',days:[
-    ['Core',['core3','walks','eve']],
+    ['Laufen 35 min + Steigerungen',['jog25','eve']],
+    ['Core A',['act','cA2','mob']]]},
+  {title:'Kraft',goal:'Core wird über schwerere Varianten härter, nicht über längeres Halten. Beim Laufen kommen Fahrtspiel mit Tempowechseln und Lauf-ABC dazu, der lange Lauf geht auf 40 min. Im Gym kommt Rudern dazu.',days:[
+    ['Core A',['act','cA3','eve']],
     ['Gym',['gym3','walk1']],
-    ['Laufen 20 min + Mobility',['run20','mob']],
-    ['Core',['core3','walks','eve']],
+    ['Fahrtspiel',['jogstr','mob']],
+    ['Core B',['act','cB3','walks']],
     ['Gym',['gym3','walk1']],
-    ['Laufen 25 min',['run25','eve']],
-    ['Aktive Erholung',['mob','walks']]]},
-  {title:'Tennisspezifisch',goal:'Steigerungsläufe, Side Shuffles und Split Steps. Im Core kommt die Band-Rotation dazu, bei der die Drehung aus der Hüfte kommt.',days:[
-    ['Core',['core4','walks','eve']],
+    ['Laufen 40 min + Lauf-ABC',['jogabc','eve']],
+    ['Core A',['act','cA3','mob']]]},
+  {title:'Tennisspezifisch',goal:'Statt Joggen jetzt Tennis-Athletik mit Richtungswechseln. Erste Shadow Swings. Im Core die ersten Diagonal-Halte aus dem Bear Hold.',days:[
+    ['Core A',['act','cA4','eve']],
     ['Gym',['gym4','walk1']],
-    ['Tennis-Athletik',['ath','eve']],
-    ['Core + Mobility',['core4','mob']],
+    ['Tennis-Athletik',['ath','mob']],
+    ['Core B',['act','cB4','walks']],
     ['Gym',['gym4','walk1']],
-    ['Tennis-Athletik',['ath','eve']],
-    ['Aktive Erholung',['walks','eve']]]},
-  {title:'Übergang',goal:'Shadow Swings, ein leichtes Gym am Dienstag, Mini-Tennis am 26.12. Über Weihnachten ohne Gym.',days:[
-    ['Core + Shadow Swings',['core4','shadow','walks']],
-    ['Gym (leichter)',['gym5','walk1'],'Letzte Gym-Einheit vor dem Comeback. In dieser Woche nur einmal Gym.'],
-    ['Athletik + Shadow Swings',['ath','shadow']],
-    ['Mobility + Gehen',['mob','walks'],'Heiligabend: kein Gym, nur Bewegung.'],
-    ['Laufen 20 min + Shadow Swings',['run20','shadow'],'1. Weihnachtstag: lockerer Lauf und Schläge ohne Ball.'],
+    ['Athletik + Shadow Swings',['ath2','eve']],
+    ['Core A',['act','cA4','mob']]]},
+  {title:'Übergang',goal:'Endziele im Core, Spider Drill und Shadow Swings mit Beinarbeit, Mini-Tennis am 26.12. Nur ein leichtes Gym, damit du frisch ins Comeback gehst.',days:[
+    ['Core A',['act','cA5','walks']],
+    ['Gym (leichter)',['gym5','walk1'],'Einziges Gym dieser Woche, wegen Weihnachten und damit du frisch ins Comeback gehst.'],
+    ['Athletik + Shadow Swings',['ath3','shadowfw']],
+    ['Core B',['act','cB5','walks'],'Heiligabend: Core geht komplett zuhause.'],
+    ['Laufen + Shadow Swings',['jog20','shadowfw'],'1. Weihnachtstag: lockerer Lauf und Schläge ohne Ball.'],
     ['Mini-Tennis',['mini','eve'],'2. Weihnachtstag: erster Ball. Locker im Halbfeld, Vorhand mit Drehung aus der Hüfte.'],
-    ['Mobility + Gehen',['mob','walks'],'Ruhetag vor dem Comeback.']]},
+    ['Core A (locker)',['act','cA5','mob'],'Tag vor dem Comeback: Core sauber, aber nicht ans Limit.']]},
   {title:'Comeback',goal:'Wieder Tennis spielen.',days:[
     ['Tennis',['tennis','eve'],'Lange einspielen, max. 60 min. Schmerz über 3/10 oder morgen schlechter als sonst? Dann noch eine Woche Übergang.']]}
 ];
@@ -480,10 +549,10 @@ const todayKey=()=>keyOf(new Date());
 function defaultDay(){const t=todayKey();return t<FIRST?FIRST:(t>LAST?LAST:t)}
 const baseId=k=>k.split('~')[0];
 const isWorkout=day=>day.blocks.some(b=>!B[b].info);
-const setsCount=it=>{if(it.tg&&it.tg.r)return it.tg.r.length;if(it.tg&&Array.isArray(it.tg.s))return it.tg.s.length;const m=/^(\d+)\s*×/.exec(it.p);return m?+m[1]:1};
+const setsCount=it=>{if(it.tg&&it.tg.n)return it.tg.n;if(it.tg&&it.tg.r)return it.tg.r.length;if(it.tg&&Array.isArray(it.tg.s))return it.tg.s.length;const m=/^(\d+)\s*×/.exec(it.p);return m?+m[1]:1};
 // Eingabefelder je Typ: [Feld, Einheit danach]
-const FIELDS={w:[['kg','kg ×'],['r','Wdh']],h:[['r','Wdh ×'],['s','s']],t:[['s','s gehalten']],r:[['r','Wdh']]};
-const mainF=t=>t==='t'?'s':'r';
+const FIELDS={x:[],w:[['kg','kg ×'],['r','Wdh']],h:[['r','Wdh ×'],['s','s']],t:[['s','s gehalten']],r:[['r','Wdh']]};
+const mainF=t=>t==='t'?'s':t==='x'?'d':'r';
 const hasSets=t=>!!FIELDS[t];
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const numv=v=>{const n=parseFloat(String(v).replace(',','.'));return isFinite(n)?n:null};
@@ -567,9 +636,10 @@ document.addEventListener('focusout',()=>{setTimeout(()=>{if(deferRender){const 
 /* ---------- Auswertung ---------- */
 function exDone(e,lg){if(!lg)return false;if(typeof lg.done==='boolean')return lg.done;
   if(e.t==='m')return (numv(lg.min)||0)>0;if(hasSets(e.t))return (lg.sets||[]).some(s=>s&&numv(s[mainF(e.t)])>0);return false}
-const setFilled=x=>x&&(numv(x.r)!=null||numv(x.kg)!=null||numv(x.s)!=null);
+const setFilled=x=>x&&(numv(x.r)!=null||numv(x.kg)!=null||numv(x.s)!=null||!!x.d);
 function setTxt(t,s){const r=numv(s.r),kg=numv(s.kg),sec=numv(s.s);
   if(t==='h')return (r!=null?r:'?')+' × '+(sec!=null?sec:'?')+' s';
+  if(t==='x')return '✓';
   if(t==='t')return (sec!=null?sec:'?')+' s';
   if(t==='r')return String(r!=null?r:'?');
   return (kg||0)+' × '+(r!=null?r:'?')}
@@ -584,6 +654,7 @@ function seriesFor(id,metric){const e=EX[id];const out=[];
       const txt=sets.map(s=>setTxt(e.t,s)).join(' · ');
       if(e.t==='h'){const reps=sets.reduce((a,s)=>a+numv(s.r),0);const secs=sets.reduce((a,s)=>a+numv(s.r)*(numv(s.s)||0),0);
         out.push({key:d.key,v:metric==='s'?secs:reps,n:sets.length,reps,secs,txt})}
+      else if(e.t==='x'){out.push({key:d.key,v:sets.length,n:sets.length,txt:sets.length+' Durchgänge'})}
       else if(e.t==='t'){out.push({key:d.key,v:Math.max(...sets.map(s=>numv(s.s))),n:sets.length,txt})}
       else if(e.t==='r'){out.push({key:d.key,v:sets.reduce((a,s)=>a+numv(s.r),0),n:sets.length,txt})}
       else{const kgs=sets.map(s=>numv(s.kg)||0);const mx=Math.max(...kgs);
@@ -687,13 +758,14 @@ function calendar(sel){const tk=todayKey();
 function exHTML(dk,it){const e=EX[it.id];const lg=getLog(dk).ex[it.k]||{};const done=exDone(e,lg);let body='';
   if(hasSets(e.t)){const plan=setsCount(it);const n=lg.n||plan;const sets=lg.sets||[];const last=lastFor(it.id,dk);const tg=it.tg||{};
     const lab={kg:'Gewicht in kg',r:'Wiederholungen',s:'Sekunden gehalten'};
-    body=`<div class="sets">`+Array.from({length:n},(_,i)=>{const s=sets[i]||{};const ph=last&&last.sets[i]||{};
+    if(e.t==='x')body=`<div class="sets">`+Array.from({length:n},(_,i)=>{const on=!!(sets[i]&&sets[i].d);return `<button class="xset" data-act="xset" data-k="${it.k}" data-i="${i}" aria-pressed="${on}">${on?'✓ ':''}Durchgang ${i+1}</button>`}).join('')+`</div>`;
+    else body=`<div class="sets">`+Array.from({length:n},(_,i)=>{const s=sets[i]||{};const ph=last&&last.sets[i]||{};
       const j=Math.min(i,plan-1);const target={r:tg.r?tg.r[j]:'',s:Array.isArray(tg.s)?tg.s[j]:(tg.s!=null?tg.s:''),kg:''};
       return `<div class="set"><span class="sn" aria-hidden="true">${i+1}</span>`+FIELDS[e.t].map(([f,u])=>{
         const pv=target[f]!==''&&target[f]!=null?target[f]:(ph[f]!=null?ph[f]:'');
         return `<input inputmode="${f==='kg'?'decimal':'numeric'}" autocomplete="off" id="in-${dk}-${it.k}-${i}-${f}" data-k="${it.k}" data-i="${i}" data-f="${f}" value="${esc(s[f])}" placeholder="${esc(pv)}" aria-label="${esc(e.n)}, Satz ${i+1}, ${lab[f]}"><span class="u">${u}</span>`}).join('')+`</div>`}).join('')+`</div>`;
     body+=`<div class="setctl"><button class="sbtn" data-act="addset" data-k="${it.k}" ${n>=10?'disabled':''} aria-label="${esc(e.n)}: Satz hinzufügen">+ Satz</button><button class="sbtn" data-act="delset" data-k="${it.k}" ${n<=1?'disabled':''} aria-label="${esc(e.n)}: letzten Satz entfernen">− Satz</button>${n!==plan?`<span class="muted">${n} statt ${plan} Sätze</span>`:''}</div>`;
-    if(last){const txt=last.sets.filter(setFilled).map(s=>setTxt(e.t,s)).join(' · ');
+    if(last&&e.t!=='x'){const txt=last.sets.filter(setFilled).map(s=>setTxt(e.t,s)).join(' · ');
       body+=`<div class="lastrow"><span>Zuletzt ${short(last.key)}: <span class="num">${esc(txt)}</span></span>${sets.some(setFilled)?'':`<button class="linkbtn" data-act="copy" data-k="${it.k}" data-id="${it.id}">Werte übernehmen</button>`}</div>`}}
   else if(e.t==='m'){body=`<label class="mins"><input inputmode="numeric" autocomplete="off" id="in-${dk}-${it.k}-min" data-k="${it.k}" data-f="min" value="${esc(lg.min)}" placeholder="0" aria-label="${esc(e.n)}, Minuten"> Minuten insgesamt</label>`}
   const cue=it.cue||e.c;
@@ -715,9 +787,9 @@ function viewPlan(){const tk=todayKey();
 /* ---------- Ansicht: Fortschritt ---------- */
 let selFocus=null,selMetric='perf';
 const FOCUS=[
-  {id:'front',n:'Rumpf vorne',d:'Stabilität gegen Hohlkreuz',ex:['curlup']},
-  {id:'side',n:'Rumpf seitlich',d:'Seitliche Bauchmuskeln, beim Copenhagen auch Adduktoren',ex:['sideplank','sideplankrot','copenhagen']},
-  {id:'rot',n:'Rotation & Anti-Rotation',d:'Rumpf hält gegen Drehung oder dreht aus der Hüfte',ex:['pallof','birddog','aroundworld','bandrot']},
+  {id:'front',n:'Rumpf vorne',d:'Stabilität gegen Hohlkreuz',ex:['curlup','hollow']},
+  {id:'side',n:'Rumpf seitlich',d:'Seitliche Bauchmuskeln, beim Copenhagen auch Adduktoren',ex:['sideplank','sideabdhold','sideabd','copenhagen','copenlift','sideplankrot']},
+  {id:'rot',n:'Rotation & Anti-Rotation',d:'Rumpf hält gegen Drehung oder dreht aus der Hüfte',ex:['pallof','bear','birddog','aroundworld','bandrot']},
   {id:'post',n:'Gesäß & Rückenstrecker',d:'Hüftstreckung, Rückseite',ex:['glutebridge','back45']},
   {id:'legs',n:'Beine',d:'Oberschenkel und Po',ex:['bulgarian']},
   {id:'chest',n:'Brust',d:'Drücken',ex:['brustpresse','khbank']},
@@ -725,7 +797,7 @@ const FOCUS=[
   {id:'shoulder',n:'Schulter & Rotatoren',d:'Rotatorenmanschette',ex:['rotseit','rothip']},
   {id:'endu',n:'Ausdauer & Tennis',d:'Laufen, Athletik, Tennis',ex:['walkjog','run','einlaufen','minitennis','tennis']}];
 function perfInfo(e,s){const bw=e.t==='w'&&s.every(p=>p.bw);
-  if(e.t==='m')return{u:'min',d:'Minuten'};if(e.t==='t')return{u:'s',d:'Längster Satz'};
+  if(e.t==='m')return{u:'min',d:'Minuten'};if(e.t==='x')return{u:'Durchgänge',d:'Durchgänge'};if(e.t==='t')return{u:'s',d:'Längster Satz'};
   if(e.t==='h'||e.t==='r')return{u:'Wdh',d:'Wiederholungen gesamt'};
   return bw?{u:'Wdh',d:'Beste Wiederholungen, ohne Gewicht'}:{u:'kg',d:'Schwerster Satz'}}
 function barChart(rows,unit,aria){const W=640,H=180,L=38,R=12,T=22,Bt=28;const mx=niceMax(Math.max(1,...rows.map(r=>r.v)));
@@ -907,6 +979,7 @@ main.addEventListener('click',ev=>{const b=ev.target.closest('[data-act]');if(!b
   if(a==='status'){lg.status=lg.status===b.dataset.v?null:b.dataset.v;touch(dk);render()}
   else if(a==='pain'){const v=+b.dataset.v;lg.pain=lg.pain===v?null:v;touch(dk);render()}
   else if(a==='toggle'){const k=b.dataset.k;const it=DMAP[dk].items.flat().find(x=>x.k===k);const x=lg.ex[k]||(lg.ex[k]={});x.done=!exDone(EX[it.id],x);touch(dk);refreshEx(dk,k)}
+  else if(a==='xset'){const k=b.dataset.k,i=+b.dataset.i;const x=lg.ex[k]||(lg.ex[k]={});x.sets=x.sets||[];for(let j=0;j<=i;j++)x.sets[j]=x.sets[j]||{};x.sets[i].d=x.sets[i].d?'':1;touch(dk);render()}
   else if(a==='addset'||a==='delset'){const k=b.dataset.k;const it=DMAP[dk].items.flat().find(x=>x.k===k);const x=lg.ex[k]||(lg.ex[k]={});const cur=x.n||setsCount(it);
     x.n=a==='addset'?Math.min(10,cur+1):Math.max(1,cur-1);if(x.sets)x.sets=x.sets.slice(0,x.n);if(x.n===setsCount(it))delete x.n;touch(dk);render();
     const nb=main.querySelector(`[data-act="${a}"][data-k="${CSS.escape(k)}"]`);if(nb&&!nb.disabled)nb.focus({preventScroll:true})}
